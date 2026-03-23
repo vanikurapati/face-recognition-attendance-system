@@ -1,0 +1,713 @@
+{% extends "base.html" %}
+
+{% block title %}Student Attendance Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #4361ee;
+    --primary-light: #4895ef;
+    --primary-dark: #3f37c9;
+    --secondary: #6c757d;
+    --success: #4cc9f0;
+    --danger: #f72585;
+    --warning: #f8961e;
+    --info: #4895ef;
+    --light: #f8f9fa;
+    --dark: #343a40;
+    --border: #dee2e6;
+    --card-bg: rgba(255, 255, 255, 0.95);
+  }
+  
+  body {
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+    background-attachment: fixed;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    position: relative;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  
+  /* Add decorative elements */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.05)"/></svg>');
+    background-size: 300px 300px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  
+  /* Dashboard Layout */
+  .dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  .card {
+    background: var(--card-bg);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    padding: 25px;
+    transition: all 0.3s ease;
+    border-left: 5px solid var(--primary);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+    border-left: 5px solid var(--success);
+  }
+  
+  .card-icon {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 24px;
+    color: var(--primary-light);
+    opacity: 0.5;
+  }
+  
+  .card-title {
+    margin-top: 0;
+    color: var(--primary-dark);
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .card-value {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 15px 0 10px;
+    color: var(--dark);
+    display: flex;
+    align-items: baseline;
+  }
+  
+  .card-value .unit {
+    font-size: 16px;
+    color: var(--secondary);
+    margin-left: 5px;
+  }
+  
+  .card-subtitle {
+    font-size: 14px;
+    color: var(--secondary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+  
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    background: var(--card-bg);
+    padding: 20px 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    backdrop-filter: blur(10px);
+  }
+  
+  .dashboard-title {
+    color: var(--primary-dark);
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .dashboard-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
+    border-radius: 2px;
+  }
+  
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+  
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+  
+  .chart-container {
+    background: var(--card-bg);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    padding: 25px;
+    backdrop-filter: blur(10px);
+  }
+  
+  .chart-title {
+    color: var(--primary-dark);
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+  
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  
+  .data-table th {
+    background-color: rgba(67, 97, 238, 0.1);
+    color: var(--primary-dark);
+    font-weight: 600;
+    text-align: left;
+    padding: 15px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .data-table td {
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+    color: var(--dark);
+  }
+  
+  .data-table tr:last-child td {
+    border-bottom: none;
+  }
+  
+  .status-badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .status-present {
+    background-color: rgba(76, 201, 240, 0.15);
+    color: var(--success);
+  }
+  
+  .status-absent {
+    background-color: rgba(247, 37, 133, 0.15);
+    color: var(--danger);
+  }
+  
+  .trend-indicator {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    font-weight: 600;
+  }
+  
+  .trend-up {
+    color: var(--success);
+  }
+  
+  .trend-down {
+    color: var(--danger);
+  }
+  
+  .date-badge {
+    background: linear-gradient(90deg, var(--primary-light) 0%, var(--success) 100%);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  
+  .streak-card {
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+    color: white;
+    border-left: none;
+  }
+  
+  .streak-card .card-title,
+  .streak-card .card-value,
+  .streak-card .card-subtitle {
+    color: white;
+  }
+  
+  .streak-card .card-icon {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    
+    .dashboard-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .action-buttons {
+      margin-top: 15px;
+    }
+  }
+</style>
+
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h2 class="dashboard-title">Attendance Dashboard</h2>
+    <div class="action-buttons">
+      <span id="current-date" class="date-badge"><i class="fas fa-calendar-alt mr-2"></i></span>
+    </div>
+  </div>
+  
+  <!-- Stats Summary Cards -->
+  <div class="stats-grid">
+    <div class="card">
+      <div class="card-icon"><i class="fas fa-calendar-check"></i></div>
+      <h3 class="card-title">Total Attendance</h3>
+      <div class="card-value">{{ attendance_count }}<span class="unit">days</span></div>
+      <p class="card-subtitle">Since registration <span class="trend-indicator trend-up"><i class="fas fa-arrow-up"></i></span></p>
+    </div>
+    
+    <div class="card">
+      <div class="card-icon"><i class="fas fa-percentage"></i></div>
+      <h3 class="card-title">Attendance Rate</h3>
+      <div class="card-value">{{ attendance_percentage }}<span class="unit">%</span></div>
+      <p class="card-subtitle">Overall performance</p>
+    </div>
+    
+    <div class="card">
+      <div class="card-icon"><i class="fas fa-user-clock"></i></div>
+      <h3 class="card-title">Today's Status</h3>
+      <div class="card-value">{% if today_attendance %}<span style="color: var(--success)">Present</span>{% else %}<span style="color: var(--danger)">Absent</span>{% endif %}</div>
+      <p class="card-subtitle">{{ today|date:'l, d M Y' }}</p>
+    </div>
+    
+    <div class="streak-card card">
+      <div class="card-icon"><i class="fas fa-fire"></i></div>
+      <h3 class="card-title">Current Streak</h3>
+      <div class="card-value">{{ current_streak }}<span class="unit">days</span></div>
+      <p class="card-subtitle">Longest: {{ longest_streak }} days</p>
+    </div>
+  </div>
+  
+  <!-- Charts Grid Layout -->
+  <div class="charts-grid">
+    <!-- 7-day Attendance Bar Chart -->
+    <div class="chart-container">
+      <h3 class="chart-title">Weekly Attendance Overview</h3>
+      <canvas id="weeklyAttendanceChart" width="400" height="250"></canvas>
+    </div>
+    
+    <!-- Attendance Distribution Pie Chart -->
+    <div class="chart-container">
+      <h3 class="chart-title">Attendance Distribution</h3>
+      <canvas id="attendanceDistributionChart" width="400" height="250"></canvas>
+    </div>
+    
+    <!-- Monthly Attendance Trend -->
+    <div class="chart-container">
+      <h3 class="chart-title">Monthly Attendance Trend</h3>
+      <canvas id="monthlyTrendChart" width="400" height="250"></canvas>
+    </div>
+    
+    <!-- Attendance by Day of Week -->
+    <div class="chart-container">
+      <h3 class="chart-title">Attendance by Day of Week</h3>
+      <canvas id="weekdayDistributionChart" width="400" height="250"></canvas>
+    </div>
+  </div>
+  
+  <!-- Second Row Charts -->
+  <div class="charts-grid">
+    <!-- Time of Day Analysis -->
+    <div class="chart-container">
+      <h3 class="chart-title">Time of Day Analysis</h3>
+      <canvas id="timeOfDayChart" width="400" height="250"></canvas>
+    </div>
+    
+    <!-- Attendance Heatmap -->
+    <div class="chart-container">
+      <h3 class="chart-title">Attendance Calendar</h3>
+      <div id="attendanceCalendar" style="height: 250px; overflow-y: auto;">
+        <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center;">
+          <div style="font-weight: bold;">Mon</div>
+          <div style="font-weight: bold;">Tue</div>
+          <div style="font-weight: bold;">Wed</div>
+          <div style="font-weight: bold;">Thu</div>
+          <div style="font-weight: bold;">Fri</div>
+          <div style="font-weight: bold;">Sat</div>
+          <div style="font-weight: bold;">Sun</div>
+          
+          {% for day in last_7_days reversed %}
+          <div style="padding: 10px; border-radius: 5px; background-color: {% if day.attended %}rgba(76, 201, 240, 0.3){% else %}rgba(247, 37, 133, 0.1){% endif %}; color: {% if day.attended %}var(--primary-dark){% else %}var(--secondary){% endif %}">
+            {{ day.day_name|slice:":3" }}<br>
+            {{ day.date|slice:"8:10" }}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Recent Attendance Records -->
+  <div class="chart-container">
+    <h3 class="chart-title">Recent Attendance Records</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Day</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in attendance_records %}
+        <tr>
+          <td>{{ record.timestamp|date:'d M Y' }}</td>
+          <td>{{ record.timestamp|time:'h:i A' }}</td>
+          <td><span class="status-badge status-present">Present</span></td>
+          <td>{{ record.timestamp|date:'l' }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" style="text-align: center;">No attendance records found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Chart.js library - Include here to ensure it's loaded before our scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<!-- Dashboard Initialization Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set current date
+    const currentDate = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    if (document.getElementById('current-date')) {
+        document.getElementById('current-date').textContent = currentDate.toLocaleDateString('en-US', options);
+    }
+    
+    // Weekly Attendance Bar Chart
+    if (document.getElementById('weeklyAttendanceChart')) {
+        const barCtx = document.getElementById('weeklyAttendanceChart').getContext('2d');
+        
+        // Get data from Django template
+        const days = [];
+        const values = [];
+        
+        {% for day in last_7_days reversed %}
+            days.push('{{ day.day_name|slice:":3" }}');
+            values.push({{ day.attended|yesno:"1,0" }});
+        {% endfor %}
+        
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: days,
+                datasets: [{
+                    label: 'Attendance',
+                    data: values,
+                    backgroundColor: values.map(value => value === 1 ? '#4cc9f0' : '#f72585'),
+                    borderColor: values.map(value => value === 1 ? '#4361ee' : '#f72585'),
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.raw === 1 ? 'Present' : 'Absent';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 1,
+                        ticks: {
+                            stepSize: 1,
+                            callback: function(value) {
+                                return value === 0 ? 'Absent' : 'Present';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Attendance Distribution Pie Chart
+    if (document.getElementById('attendanceDistributionChart')) {
+        const pieCtx = document.getElementById('attendanceDistributionChart').getContext('2d');
+        
+        // Get data from Django template
+        const attendancePercentage = {{ attendance_percentage }};
+        
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Present', 'Absent'],
+                datasets: [{
+                    data: [attendancePercentage, 100 - attendancePercentage],
+                    backgroundColor: ['#4cc9f0', '#f72585'],
+                    borderColor: ['#4361ee', '#f72585'],
+                    borderWidth: 1,
+                    borderRadius: 5,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '65%',
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.raw.toFixed(1) + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Monthly Trend Line Chart
+    if (document.getElementById('monthlyTrendChart')) {
+        const trendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+        
+        // Get data from Django template
+        const months = [];
+        const counts = [];
+        
+        {% for month_data in monthly_data %}
+            months.push('{{ month_data.month }}');
+            counts.push({{ month_data.count }});
+        {% endfor %}
+        
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Attendance',
+                    data: counts,
+                    backgroundColor: 'rgba(67, 97, 238, 0.2)',
+                    borderColor: '#4361ee',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: '#4cc9f0',
+                    pointBorderColor: '#4361ee',
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.raw + ' days';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Weekday Distribution Chart
+    if (document.getElementById('weekdayDistributionChart')) {
+        const weekdayCtx = document.getElementById('weekdayDistributionChart').getContext('2d');
+        
+        // Get data from Django template
+        const weekdays = {{ weekday_labels|safe }};
+        const weekdayCounts = {{ weekday_counts|safe }};
+        
+        new Chart(weekdayCtx, {
+            type: 'bar',
+            data: {
+                labels: weekdays,
+                datasets: [{
+                    label: 'Attendance Count',
+                    data: weekdayCounts,
+                    backgroundColor: [
+                        '#4361ee', '#3a0ca3', '#4895ef', '#4cc9f0', '#f72585', '#7209b7', '#560bad'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Time of Day Chart
+    if (document.getElementById('timeOfDayChart')) {
+        const timeCtx = document.getElementById('timeOfDayChart').getContext('2d');
+        
+        // Get data from Django template
+        const hours = {{ hour_labels|safe }};
+        const hourCounts = {{ hour_counts|safe }};
+        
+        new Chart(timeCtx, {
+            type: 'line',
+            data: {
+                labels: hours,
+                datasets: [{
+                    label: 'Check-ins',
+                    data: hourCounts,
+                    backgroundColor: 'rgba(76, 201, 240, 0.2)',
+                    borderColor: '#4cc9f0',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.raw + ' check-ins';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // 4. Simple Weekly Performance Radar Chart
+    if (document.getElementById('weeklyPerformanceChart')) {
+        const radarCtx = document.getElementById('weeklyPerformanceChart').getContext('2d');
+        
+        // Sample data (replace with your actual data)
+        const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const percentages = [80, 60, 90, 70, 85, 50, 40]; // Attendance percentage by day
+        
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: daysOfWeek,
+                datasets: [{
+                    label: 'Attendance Rate',
+                    data: percentages,
+                    backgroundColor: 'rgba(76, 201, 240, 0.3)',
+                    borderColor: '#4cc9f0',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

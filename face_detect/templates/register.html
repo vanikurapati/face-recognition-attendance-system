@@ -1,0 +1,949 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Face - Attendance System{% endblock %}
+
+{% block content %}
+<style>
+    .register-container {
+        background-color: #f0f2f5;
+        min-height: calc(100vh - 100px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 20px;
+        position: relative;
+    }
+    
+    .register-content {
+        position: relative;
+        max-width: 1400px;
+        width: 100%;
+        padding: 40px;
+        border-radius: 15px;
+        background-color: #ffffff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .register-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    h2 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: #2e86de;
+        text-align: center;
+        font-weight: 700;
+    }
+    
+    .register-subtitle {
+        font-size: 1.1rem;
+        color: #555;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .register-form-container {
+        display: flex;
+        justify-content: center;
+    }
+    
+    .form-section {
+        width: 100%;
+        max-width: 1000px;
+        border: 1px solid #ccc;
+        border-radius: 12px;
+        padding: 25px;
+        background-color: #f9f9f9;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        margin: 0 auto;
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: white;
+        background-color: #000080;
+        margin-bottom: 20px;
+        padding: 10px 15px;
+        border-radius: 6px;
+        text-align: center;
+    }
+    
+    .video-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .form-group {
+        margin-bottom: 10px;
+        position: relative;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+    }
+    
+    .form-col {
+        flex: 1;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #333;
+        font-size: 0.95rem;
+    }
+    
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 1px 1px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        background-color: #fff;
+        margin-top: 4px;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+        height: 40px;
+    }
+    
+    /* Special styling for student details textboxes */
+    #step-1 .form-group input, #step-1 .form-group select {
+        padding: 1px 2px;
+        margin: 8px 0;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1.05rem;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+    
+    #step-1 .form-group input:focus, #step-1 .form-group select:focus {
+        border-color: #4a90e2;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.25);
+    }
+    
+    .form-group input:focus {
+        border-color: #2e86de;
+        box-shadow: 0 0 0 3px rgba(46, 134, 222, 0.2);
+        outline: none;
+        background-color: #fff;
+    }
+    
+    .btn-container {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        margin: 2px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        min-width: 120px;
+    }
+    
+    .btn:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: 0.5s;
+        z-index: -1;
+    }
+    
+    .btn:hover:before {
+        left: 100%;
+    }
+    
+    .btn-save {
+        background: #000080;
+        color: white;
+    }
+    
+    .btn-update {
+        background: #0000CD;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #8B0000;
+        color: white;
+    }
+    
+    .btn-reset {
+        background: #4B0082;
+        color: white;
+    }
+    
+    .btn-take-pic {
+        background: #006400;
+        color: white;
+    }
+    
+    .btn-update-pic {
+        background: #4169E1;
+        color: white;
+    }
+    
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .video-container {
+        width: 100%;
+        border: 3px solid #2e86de;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+    
+    .video-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 2px dashed rgba(46, 134, 222, 0.5);
+        border-radius: 10px;
+        pointer-events: none;
+        box-sizing: border-box;
+    }
+    
+    .video-title {
+        margin-bottom: 15px;
+        font-weight: 600;
+        color: #2e86de;
+        font-size: 1.2rem;
+        text-align: center;
+    }
+    
+    .video-instructions {
+        margin-top: 15px;
+        font-size: 0.9rem;
+        color: #666;
+        text-align: center;
+        line-height: 1.5;
+    }
+    
+    #message {
+        margin-top: 20px;
+        font-weight: bold;
+        color: #28a745;
+        text-align: center;
+        font-size: 1.1rem;
+        padding: 10px;
+        border-radius: 5px;
+        transition: all 0.3s;
+    }
+    
+    .success-message {
+        background-color: rgba(40, 167, 69, 0.1);
+        border-left: 4px solid #28a745;
+    }
+    
+    @media (max-width: 992px) {
+        .register-form-container {
+            flex-direction: column;
+        }
+        
+        .register-content {
+            padding: 30px 20px;
+        }
+    }
+    /* Multi-step form styles */
+    .step-indicators {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .step-indicators::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: #ccc;
+        z-index: 1;
+    }
+    
+    .step {
+        width: 30%;
+        text-align: center;
+        background-color: #f2f2f2;
+        padding: 10px;
+        border-radius: 4px;
+        font-weight: 600;
+        position: relative;
+        z-index: 2;
+        border: 1px solid #ccc;
+    }
+    
+    .step.active {
+        background-color: #000080;
+        color: white;
+        border-color: #000080;
+    }
+    
+    .btn-next {
+        background-color: #000080;
+        color: white;
+    }
+</style>
+
+<div class="register-container">
+    <div class="register-content">
+        <div class="register-header">
+            <h2>Student Registration</h2>
+            <p class="register-subtitle">Register you details and capture your face for attendance system</p>
+        </div>
+
+        {% if messages %}
+        <div style="padding: 10px; margin-bottom: 15px; background-color: #f8d7da; color: #721c24; border-radius: 4px;">
+            {% for message in messages %}
+                {{ message }}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="register-form-container">
+            <div class="form-section">
+                <form id="register-form" method="post" action="{% url 'register' %}">
+                    {% csrf_token %}
+                    <!-- Step indicators -->
+                    <div class="step-indicators">
+                        <div class="step active" id="step-indicator-1">Student Details</div>
+                        <div class="step" id="step-indicator-2">Class Information</div>
+                        <div class="step" id="step-indicator-3">Account & Photo</div>
+                    </div>
+                    
+                    <!-- Step 1: Student Details -->
+                    <div class="form-step" id="step-1">
+                        <div class="section-title">Student Details</div>
+                        <style>
+                            /* Additional inline styles for student details section */
+                            #step-1 .form-group {
+                                margin-bottom: 15px;
+                            }
+                            
+                            #step-1 .form-group label {
+                                font-weight: 700;
+                                color: #444;
+                                margin-bottom: 8px;
+                                display: block;
+                            }
+                        </style>
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="department">Department:</label>
+                                    <select id="department" name="department" required>
+                                        <option value="">Select Department</option>
+                                        <option value="CSE">CSE</option>
+                                        <option value="IT">IT</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="EEE">EEE</option>
+                                        <option value="MECH">MECH</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="course">Course:</label>
+                                    <select id="course" name="course" required>
+                                        <option value="">Select Course</option>
+                                        <option value="B.Tech">B.Tech</option>
+                                        <option value="M.Tech">M.Tech</option>
+                                        <option value="BCA">BCA</option>
+                                        <option value="MCA">MCA</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="year">Year:</label>
+                                    <select id="year" name="year" required>
+                                        <option value="">Select Year</option>
+                                        <option value="1">1st Year</option>
+                                        <option value="2">2nd Year</option>
+                                        <option value="3">3rd Year</option>
+                                        <option value="4">4th Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="semester">Semester:</label>
+                                    <select id="semester" name="semester" required>
+                                        <option value="">Select Semester</option>
+                                        <option value="1">1st Semester</option>
+                                        <option value="2">2nd Semester</option>
+                                        <option value="3">3rd Semester</option>
+                                        <option value="4">4th Semester</option>
+                                        <option value="5">5th Semester</option>
+                                        <option value="6">6th Semester</option>
+                                        <option value="7">7th Semester</option>
+                                        <option value="8">8th Semester</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="std_id">Std ID:</label>
+                                    <input type="text" name="std_id" id="std_id" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="name">Std Name:</label>
+                                    <input type="text" name="name" id="name" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="registration_number">Registration Number:</label>
+                                    <input type="text" name="registration_number" id="registration_number" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="admission_date">Admission Date:</label>
+                                    <input type="date" name="admission_date" id="admission_date" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-container">
+                            <button type="button" class="btn btn-next" onclick="nextStep(1, 2)">Next</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Class Information -->
+                    <div class="form-step" id="step-2" style="display: none;">
+                        <div class="section-title">Class Student Information</div>
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="class_division">Class Division:</label>
+                                    <select id="class_division" name="class_division" required>
+                                        <option value="Morning">Morning</option>
+                                        <option value="Afternoon">Afternoon</option>
+                                        <option value="Evening">Evening</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="roll_no">Roll No:</label>
+                                    <input type="text" name="roll_no" id="roll_no" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="gender">Gender:</label>
+                                    <select id="gender" name="gender" required>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="dob">DOB:</label>
+                                    <input type="date" name="dob" id="dob" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="email">Email:</label>
+                                    <input type="email" name="email" id="email" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="mobile">Mob No:</label>
+                                    <input type="tel" name="mobile" id="mobile" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="address">Address:</label>
+                                    <input type="text" name="address" id="address" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="tutor_name">Tutor Name:</label>
+                                    <input type="text" name="tutor_name" id="tutor_name">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="emergency_contact">Emergency Contact:</label>
+                                    <input type="tel" name="emergency_contact" id="emergency_contact">
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="blood_group">Blood Group:</label>
+                                    <select id="blood_group" name="blood_group">
+                                        <option value="">Select Blood Group</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="parent_name">Parent/Guardian Name:</label>
+                                    <input type="text" name="parent_name" id="parent_name">
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="parent_contact">Parent/Guardian Contact:</label>
+                                    <input type="tel" name="parent_contact" id="parent_contact">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-container">
+                            <button type="button" class="btn" onclick="prevStep(2, 1)">Previous</button>
+                            <button type="button" class="btn btn-next" onclick="nextStep(2, 3)">Next</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Account & Photo -->
+                    <div class="form-step" id="step-3" style="display: none;">
+                        <div class="section-title">Account Information</div>
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="username">Username:</label>
+                                    <input type="text" name="username" id="username" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="password">Password:</label>
+                                    <input type="password" name="password" id="password" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="confirm_password">Confirm Password:</label>
+                                    <input type="password" name="confirm_password" id="confirm_password" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="security_question">Security Question:</label>
+                                    <select id="security_question" name="security_question">
+                                        <option value="">Select Security Question</option>
+                                        <option value="pet">What was your first pet's name?</option>
+                                        <option value="school">What was the name of your first school?</option>
+                                        <option value="city">What city were you born in?</option>
+                                        <option value="mother">What is your mother's maiden name?</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="security_answer">Security Answer:</label>
+                                    <input type="text" name="security_answer" id="security_answer">
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="account_type">Account Type:</label>
+                                    <select id="account_type" name="account_type" required>
+                                        <option value="student">Student</option>
+                                        <option value="faculty">Faculty</option>
+                                        <option value="staff">Staff</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-title">Face Capture</div>
+                        <!-- Video element to display the webcam feed -->
+                        <div class="video-container" style="margin-bottom: 15px;">
+                            <video id="video" width="100%" height="auto" autoplay></video>
+                            <div class="video-overlay"></div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col" style="display: flex; gap: 20px;">
+                                <div style="display: flex; align-items: center;">
+                                    <input type="radio" id="take_photo" name="photo_option" value="take" style="width: auto; margin: 0 5px 0 0;">
+                                    <label for="take_photo" style="margin: 0;">Take Photo Sample</label>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <input type="radio" id="no_photo" name="photo_option" value="no" style="width: auto; margin: 0 5px 0 0;">
+                                    <label for="no_photo" style="margin: 0;">No Photo Sample</label>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="video-instructions" style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">Position your face within the frame and ensure good lighting for the best results. Click "Take Pic" when ready.</p>
+                        <!-- Message will show here -->
+                        <p id="message"></p>
+                        
+                        <div class="btn-container">
+                            <button type="button" class="btn" onclick="prevStep(3, 2)">Previous</button>
+                            <button type="submit" class="btn btn-save">Save</button>
+                            <button type="button" class="btn btn-update">Update</button>
+                            <button type="button" class="btn btn-delete">Delete</button>
+                            <button type="reset" class="btn btn-reset">Reset</button>
+                            <button type="button" onclick="initializeCamera(); setTimeout(() => { document.querySelector('.btn-capture').style.display = 'inline-block'; }, 1000);" class="btn btn-take-pic">Open Camera</button>
+                            <button type="button" onclick="captureFace()" class="btn btn-capture" style="display: none; background: #28a745; color: white;">Take Pic</button>
+                            <button type="button" class="btn btn-update-pic">Update Pic</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Video section moved to step 3 -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Global variable to track the camera stream
+    let currentStream = null;
+    let cameraInitialized = false;
+    
+    // Function to stop any active camera streams
+    function stopAllCameraStreams() {
+        if (currentStream) {
+            const tracks = currentStream.getTracks();
+            tracks.forEach(track => {
+                track.stop();
+                console.log("Camera track stopped");
+            });
+            currentStream = null;
+        }
+        
+        // Also check if the video element has a stream
+        const video = document.getElementById('video');
+        if (video && video.srcObject) {
+            const tracks = video.srcObject.getTracks();
+            tracks.forEach(track => {
+                track.stop();
+                console.log("Video element track stopped");
+            });
+            video.srcObject = null;
+        }
+        
+        cameraInitialized = false;
+    }
+    
+    // Setup webcam video feed with retry mechanism
+    function initializeCamera() {
+        const video = document.getElementById('video');
+        if (!video) {
+            console.log("Video element not found, will try again later");
+            setTimeout(initializeCamera, 500);
+            return;
+        }
+        
+        // Show a loading message
+        const messageEl = document.getElementById('message');
+        messageEl.innerText = "Initializing camera...";
+        messageEl.style.color = "#0066cc";
+        
+        console.log("Initializing webcam...");
+        
+        // First, ensure all existing streams are stopped
+        stopAllCameraStreams();
+        
+        // Add a camera placeholder or loading indicator
+        const overlay = document.querySelector('.video-overlay');
+        overlay.innerHTML = '<div style="background-color: rgba(0, 0, 0, 0.5); height: 100%; display: flex; align-items: center; justify-content: center;"><span style="background-color: rgba(255, 255, 255, 0.8); padding: 10px; border-radius: 5px; font-weight: bold;">Initializing Camera...</span></div>';
+        
+        // Wait a moment before trying to access the camera again
+        setTimeout(() => {
+            const constraints = {
+                video: {
+                    width: { ideal: 640 },
+                    height: { ideal: 480 },
+                    facingMode: "user"
+                }
+            };
+
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(function (stream) {
+                    console.log("Webcam accessed successfully");
+                    currentStream = stream;
+                    video.srcObject = stream;
+                    video.play();
+                    cameraInitialized = true;
+                    
+                    // Clear the overlay
+                    overlay.innerHTML = '';
+                    
+                    // Clear any previous error messages
+                    if (messageEl.innerText.includes("Initializing camera") || 
+                        messageEl.innerText.includes("Error accessing webcam")) {
+                        messageEl.innerText = "Camera ready. Position your face and click 'Take Pic'.";
+                        messageEl.style.color = "#28a745";
+                    }
+                })
+                .catch(function (error) {
+                    console.error("Error accessing webcam: ", error);
+                    messageEl.innerText = "❌ Error accessing webcam: " + error.message;
+                    messageEl.style.color = "#dc3545";
+                    
+                    // Update overlay
+                    overlay.innerHTML = '<div style="background-color: rgba(220, 53, 69, 0.3); height: 100%; display: flex; align-items: center; justify-content: center;"><span style="background-color: rgba(255, 255, 255, 0.8); padding: 10px; border-radius: 5px; color: #dc3545; font-weight: bold;">Camera Error</span></div>';
+                    
+                    // If device is in use, try again after a delay
+                    if (error.name === "NotReadableError" || error.message.includes("in use")) {
+                        messageEl.innerText += ". Retrying in 3 seconds...";
+                        setTimeout(initializeCamera, 3000);
+                    }
+                });
+        }, 500);
+    }
+    
+    // Clean up camera when leaving the page
+    window.addEventListener('beforeunload', function() {
+        // First stop local camera streams
+        stopAllCameraStreams();
+        
+        // Then notify the server to release camera resources
+        navigator.sendBeacon('/page_unload/');
+    });
+
+    // Function to capture face image from the video feed
+    function captureFace() {
+        const std_id = document.getElementById('std_id').value;
+        const name = document.getElementById('name').value;
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        if (!std_id || !name || !username || !password) {
+            alert("Please fill in all required fields first (Student ID, Name, Username, and Password).");
+            return;
+        }
+
+        // If camera is not initialized, initialize it first
+        if (!cameraInitialized) {
+            initializeCamera();
+            // Show message to user to try again after camera is ready
+            const messageEl = document.getElementById('message');
+            messageEl.innerText = "Please wait for camera to initialize and try again...";
+            messageEl.style.color = "#0066cc";
+            return;
+        }
+
+        // Show status message
+        const messageEl = document.getElementById('message');
+        messageEl.innerText = "Capturing face image...";
+        messageEl.style.color = "#0066cc";
+
+        const video = document.getElementById('video');
+        
+        // Check if video is playing and has dimensions
+        if (!video.srcObject || !video.videoWidth) {
+            messageEl.innerText = "❌ Camera not ready. Please wait or try again.";
+            messageEl.style.color = "#dc3545";
+            
+            // Try to reinitialize the camera
+            initializeCamera();
+            return;
+        }
+        
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size to match video
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        try {
+            // Draw the video frame to the canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Convert the canvas image to base64
+            const imageData = canvas.toDataURL('image/jpeg');
+
+            console.log("Sending face image to server...");
+            
+            // Send the student ID and captured image to the backend
+            fetch('/capture_face/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: `student_id=${encodeURIComponent(std_id)}&image=${encodeURIComponent(imageData)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Face capture response:", data);
+                if (data.success) {
+                    messageEl.innerText = "✅ " + data.message;
+                    messageEl.style.color = "#28a745";
+                    
+                    // Store the image path in a hidden field to be submitted with the form
+                    // First check if it already exists
+                    let imagePathField = document.querySelector('input[name="face_image_path"]');
+                    if (!imagePathField) {
+                        imagePathField = document.createElement('input');
+                        imagePathField.type = 'hidden';
+                        imagePathField.name = 'face_image_path';
+                        document.getElementById('register-form').appendChild(imagePathField);
+                    }
+                    imagePathField.value = data.path;
+                    
+                    // Mark that we have a photo
+                    document.getElementById('take_photo').checked = true;
+                    
+                    // Add a visual indicator that the face was captured
+                    const videoContainer = document.querySelector('.video-container');
+                    videoContainer.style.border = '3px solid #28a745';
+                    
+                    // Add a success overlay
+                    const overlay = document.querySelector('.video-overlay');
+                    overlay.innerHTML = '<div style="background-color: rgba(40, 167, 69, 0.3); height: 100%; display: flex; align-items: center; justify-content: center;"><span style="background-color: rgba(255, 255, 255, 0.8); padding: 10px; border-radius: 5px; font-weight: bold;">Face Captured Successfully</span></div>';
+                    
+                    // Stop the camera after successful capture to free up the resource
+                    // stopAllCameraStreams();
+                } else {
+                    messageEl.innerText = "❌ " + data.message;
+                    messageEl.style.color = "#dc3545";
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                messageEl.innerText = "❌ Error capturing face. Please try again.";
+                messageEl.style.color = "#dc3545";
+            });
+        } catch (error) {
+            console.error('Error capturing from video:', error);
+            messageEl.innerText = "❌ Error capturing from camera. Please try again.";
+            messageEl.style.color = "#dc3545";
+        }
+    }
+    // Multi-step form navigation functions
+    function nextStep(currentStep, nextStep) {
+        // Validate current step
+        if (validateStep(currentStep)) {
+            document.getElementById('step-' + currentStep).style.display = 'none';
+            document.getElementById('step-' + nextStep).style.display = 'block';
+            
+            // Update step indicators
+            document.getElementById('step-indicator-' + currentStep).classList.remove('active');
+            document.getElementById('step-indicator-' + nextStep).classList.add('active');
+        }
+    }
+    
+    function prevStep(currentStep, prevStep) {
+        document.getElementById('step-' + currentStep).style.display = 'none';
+        document.getElementById('step-' + prevStep).style.display = 'block';
+        
+        // Update step indicators
+        document.getElementById('step-indicator-' + currentStep).classList.remove('active');
+        document.getElementById('step-indicator-' + prevStep).classList.add('active');
+    }
+    
+    function validateStep(step) {
+        let isValid = true;
+        
+        // Get all required inputs in the current step
+        const currentStep = document.getElementById('step-' + step);
+        const requiredInputs = currentStep.querySelectorAll('[required]');
+        
+        // Check if all required fields are filled
+        requiredInputs.forEach(input => {
+            if (!input.value) {
+                input.style.borderColor = 'red';
+                isValid = false;
+            } else {
+                input.style.borderColor = '#ccc';
+            }
+        });
+        
+        if (!isValid) {
+            alert('Please fill in all required fields before proceeding.');
+        }
+        
+        return isValid;
+    }
+</script>
+{% endblock %}

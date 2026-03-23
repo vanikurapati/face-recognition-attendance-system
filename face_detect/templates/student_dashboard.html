@@ -1,0 +1,1415 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+  :root {
+    /* Modern Color Palette */
+    --primary: #007bff;
+    --secondary: #28a745;
+    --tertiary: #ffc107;
+    --accent: #dc3545;
+    --success: #28a745;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --info: #17a2b8;
+    --dark: #343a40;
+    --light: #f8f9fa;
+    --border: #dee2e6;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --text-muted: #6c757d;
+    --card-bg: #ffffff;
+    --body-bg: #f8f9fa;
+    --shadow-sm: 0 .125rem .25rem rgba(0,0,0,.075);
+    --shadow-md: 0 .5rem 1rem rgba(0,0,0,.15);
+    --shadow-lg: 0 1rem 3rem rgba(0,0,0,.175);
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f8f9fa;
+    color: #212529;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dashboard-container {
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  @media (min-width: 576px) {
+    .dashboard-container {
+      max-width: 540px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .dashboard-container {
+      max-width: 720px;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .dashboard-container {
+      max-width: 960px;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .dashboard-container {
+      max-width: 1140px;
+    }
+  }
+
+  .dashboard-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .dashboard-title {
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: var(--dark);
+    margin: 0;
+  }
+
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .date-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background-color: rgba(0, 123, 255, 0.1);
+    border-radius: var(--radius-md);
+    color: var(--primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+  }
+
+  .button {
+    display: inline-block;
+    font-weight: 400;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    border: 1px solid transparent;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border-radius: 0.25rem;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    color: white;
+    cursor: pointer;
+  }
+  
+  .btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+  
+  .btn-secondary {
+    background-color: var(--secondary);
+    border-color: var(--secondary);
+  }
+  
+  .btn-info {
+    background-color: var(--info);
+    border-color: var(--info);
+  }
+  
+  .dropdown {
+    display: inline-block;
+    position: relative;
+  }
+  
+  .dropdown-toggle::after {
+    display: inline-block;
+    margin-left: 0.255em;
+    vertical-align: 0.255em;
+    content: "";
+    border-top: 0.3em solid;
+    border-right: 0.3em solid transparent;
+    border-bottom: 0;
+    border-left: 0.3em solid transparent;
+  }
+
+  .button:hover {
+    background-color: #0069d9;
+    border-color: #0062cc;
+  }
+
+  .stats-summary {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -15px;
+    margin-left: -15px;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-container {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -15px;
+    margin-left: -15px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-clip: border-box;
+    border-radius: .25rem;
+    margin-bottom: 1rem;
+    flex: 0 0 100%;
+    max-width: 100%;
+    color: white;
+    overflow: hidden;
+  }
+  
+  @media (min-width: 576px) {
+    .stat-card {
+      flex: 0 0 calc(50% - 30px);
+      max-width: calc(50% - 30px);
+      margin-left: 15px;
+      margin-right: 15px;
+    }
+  }
+  
+  @media (min-width: 992px) {
+    .stat-card {
+      flex: 0 0 calc(25% - 30px);
+      max-width: calc(25% - 30px);
+    }
+  }
+  
+  .bg-primary {
+    background-color: #007bff !important;
+  }
+  
+  .bg-success {
+    background-color: #28a745 !important;
+  }
+  
+  .bg-warning {
+    background-color: #ffc107 !important;
+  }
+  
+  .bg-danger {
+    background-color: #dc3545 !important;
+  }
+  
+  .stat-card-body {
+    display: flex;
+    padding: 1.25rem;
+    align-items: center;
+  }
+  
+  .stat-card-icon {
+    font-size: 2.5rem;
+    margin-right: 1rem;
+    opacity: 0.7;
+  }
+  
+  .stat-card-content {
+    flex: 1;
+  }
+  
+  .stat-card-title {
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin: 0;
+    opacity: 0.8;
+  }
+  
+  .stat-card-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+  }
+  
+  .stat-card-footer {
+    background-color: rgba(0,0,0,0.1);
+    padding: 0.5rem 1.25rem;
+    text-align: center;
+  }
+  
+  .stat-card-link {
+    color: white;
+    text-decoration: none;
+    font-size: 0.875rem;
+    display: block;
+  }
+  
+  .stat-card-link:hover {
+    text-decoration: underline;
+  }
+
+  .charts-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    margin-right: -15px;
+    margin-left: -15px;
+    margin-bottom: 1.5rem;
+  }
+  
+  @media (max-width: 991px) {
+    .charts-row {
+      flex-direction: column;
+    }
+  }
+  
+
+  
+  .chart-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: .25rem;
+    margin-bottom: 1rem;
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-left: 15px;
+    margin-right: 15px;
+  }
+  
+  .chart-card {
+    flex: 1;
+    margin: 0 15px 1.5rem 15px;
+  }
+  
+  .chart-card-header {
+    padding: .75rem 1.25rem;
+    margin-bottom: 0;
+    background-color: rgba(0,0,0,.03);
+    border-bottom: 1px solid rgba(0,0,0,.125);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .chart-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  
+  .chart-card-tools {
+    display: flex;
+  }
+  
+  .chart-card-collapse {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 0.5rem;
+    color: #6c757d;
+  }
+  
+  .chart-card-body {
+    padding: 1.25rem;
+  }
+
+  .table-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: .25rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .table-card-header {
+    padding: .75rem 1.25rem;
+    margin-bottom: 0;
+    background-color: rgba(0,0,0,.03);
+    border-bottom: 1px solid rgba(0,0,0,.125);
+  }
+  
+  .table-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  
+  .table-card-body {
+    padding: 0;
+  }
+
+  .data-table {
+    width: 100%;
+    margin-bottom: 0;
+    color: #212529;
+    border-collapse: collapse;
+  }
+  
+  /* Profile Card Styles */
+  .profile-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: .25rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  /* Dashboard Layout */
+  .dashboard-wrapper {
+    display: flex;
+    min-height: calc(100vh - 60px);
+  }
+  
+  .dashboard-sidebar {
+    width: 250px;
+    background-color: #0c2461;
+    color: #fff;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 100;
+    overflow-y: auto;
+    transition: all 0.3s;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .dashboard-main {
+    flex: 1;
+    margin-left: 250px;
+    transition: all 0.3s;
+  }
+  
+  @media (max-width: 768px) {
+    .dashboard-sidebar {
+      width: 60px;
+    }
+    
+    .dashboard-main {
+      margin-left: 60px;
+    }
+    
+    .sidebar-link-text {
+      display: none;
+    }
+    
+    .sidebar-header-text {
+      display: none;
+    }
+  }
+  
+  /* Sidebar Styles */
+  .sidebar-header {
+    padding: 15px;
+    background: linear-gradient(135deg, #1e3799, #4a69bd);
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  .sidebar-logo {
+    width: 30px;
+    height: 30px;
+    margin-right: 10px;
+  }
+  
+  .sidebar-header-text {
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+  
+  .sidebar-nav {
+    padding: 0;
+    list-style: none;
+    margin: 0;
+  }
+  
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: all 0.3s;
+    border-left: 3px solid transparent;
+    background-color: rgba(25, 42, 86, 0.4);
+    margin: 2px 0;
+  }
+  
+  .sidebar-link:hover {
+    background-color: rgba(78, 103, 175, 0.4);
+    color: #fff;
+    text-decoration: none;
+  }
+  
+  .sidebar-link.active {
+    background: linear-gradient(90deg, rgba(78, 103, 175, 0.6), rgba(25, 42, 86, 0.3));
+    color: #fff;
+    border-left-color: #4a69bd;
+  }
+  
+  .sidebar-icon {
+    width: 20px;
+    text-align: center;
+    margin-right: 10px;
+    font-size: 1.1rem;
+  }
+  
+  .sidebar-link-text {
+    font-size: 0.9rem;
+  }
+  
+  .profile-card-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  
+  @media (max-width: 768px) {
+    .profile-card-body {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .profile-details {
+      margin-top: 1rem;
+      margin-left: 0 !important;
+    }
+    
+    .profile-info-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+  
+  .profile-image-container {
+    flex-shrink: 0;
+  }
+  
+  .profile-image {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #007bff;
+  }
+  
+  .profile-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    color: #6c757d;
+    font-size: 3rem;
+    font-weight: 500;
+  }
+  
+  .profile-details {
+    margin-left: 2rem;
+    flex-grow: 1;
+  }
+  
+  .profile-name {
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin: 0;
+    color: #343a40;
+  }
+  
+  .profile-id {
+    font-size: 1rem;
+    color: #6c757d;
+    margin: 0.25rem 0 1rem 0;
+  }
+  
+  .profile-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  
+  .profile-info-item {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .profile-info-label {
+    font-size: 0.75rem;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .profile-info-value {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #343a40;
+  }
+  
+  .data-table th,
+  .data-table td {
+    padding: .75rem;
+    vertical-align: top;
+    border-top: 1px solid #dee2e6;
+  }
+  
+  .data-table thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid #dee2e6;
+    background-color: #f8f9fa;
+  }
+  
+  .data-table tbody + tbody {
+    border-top: 2px solid #dee2e6;
+  }
+  
+  .badge {
+    display: inline-block;
+    padding: .25em .4em;
+    font-size: 75%;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: .25rem;
+  }
+  
+  .badge-success {
+    color: #fff;
+    background-color: #28a745;
+  }
+  
+  .text-center {
+    text-align: center !important;
+  }
+
+  .card:nth-child(2) .card-value {
+    background: var(--gradient-secondary);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .card:nth-child(3) .card-value {
+    background: var(--gradient-tertiary);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .card:nth-child(4) .card-value {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .card-value .unit {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-left: 0.25rem;
+    -webkit-text-fill-color: var(--text-secondary);
+  }
+
+  .card-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+  }
+
+  .trend-indicator {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    font-weight: 600;
+  }
+
+  .trend-up {
+    color: var(--success);
+  }
+
+  .trend-down {
+    color: var(--danger);
+  }
+
+  /* Last 7 Days Attendance */
+  .last-7-days-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: .25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+  }
+  
+  .attendance-days {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 1rem;
+    gap: 10px;
+  }
+  
+  .day-card {
+    flex: 1;
+    min-width: 100px;
+    border-radius: .25rem;
+    padding: 1rem;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,.05);
+    transition: all 0.3s ease;
+  }
+  
+  .day-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,.1);
+  }
+  
+  .day-card.present {
+    background-color: rgba(40, 167, 69, 0.1);
+    border: 1px solid rgba(40, 167, 69, 0.2);
+  }
+  
+  .day-card.absent {
+    background-color: rgba(220, 53, 69, 0.1);
+    border: 1px solid rgba(220, 53, 69, 0.2);
+  }
+  
+  .day-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #6c757d;
+  }
+  
+  .day-date {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  
+  .day-full-date {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+  }
+  
+  .attendance-period {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+    font-style: italic;
+  }
+  
+  .day-time {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+  }
+  
+  .day-status {
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 50px;
+    display: inline-block;
+  }
+  
+  .status-present {
+    background-color: #28a745;
+    color: white;
+  }
+  
+  .status-absent {
+    background-color: #dc3545;
+    color: white;
+  }
+  
+  /* Tables */
+  .table-container {
+    overflow-x: auto;
+    margin-bottom: 30px;
+    background: var(--card-bg);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    background: var(--card-bg);
+  }
+
+  .data-table th {
+    background: var(--gradient-primary);
+    color: white;
+    font-weight: 600;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    position: relative;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .data-table th:first-child {
+    border-top-left-radius: var(--radius-lg);
+  }
+
+  .data-table th:last-child {
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  .data-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+  }
+
+  .data-table tr:hover td {
+    background-color: rgba(76, 201, 240, 0.08);
+    transition: all 0.2s ease;
+  }
+
+  .data-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .data-table tr:last-child td:first-child {
+    animation: fadeIn 0.6s ease-out forwards;
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dashboard-header,
+  .stats-summary,
+  .chart-container,
+  .table-container,
+  .dashboard-section {
+    animation: fadeIn 0.6s ease-out forwards;
+  }
+
+  /* Decorative shapes */
+  .decorative-shape {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    z-index: -1;
+  }
+
+  .shape-1 {
+    width: 300px;
+    height: 300px;
+    background: rgba(108, 99, 255, 0.2);
+    top: 10%;
+    right: 10%;
+  }
+
+  .shape-2 {
+    width: 250px;
+    height: 250px;
+    background: rgba(255, 101, 132, 0.15);
+    bottom: 15%;
+    left: 5%;
+  }
+
+  .shape-3 {
+    width: 200px;
+    height: 200px;
+    background: rgba(50, 212, 164, 0.15);
+    top: 40%;
+    left: 20%;
+  }
+
+  .stats-summary {
+    animation-delay: 0.1s;
+  }
+
+  .chart-container {
+    animation-delay: 0.2s;
+  }
+
+  .table-container,
+  .dashboard-section:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .dashboard-section:nth-child(4) {
+    animation-delay: 0.4s;
+  }
+</style>
+
+<!-- ... existing HTML ... -->
+
+<div class="dashboard-wrapper">
+  <!-- Left Sidebar -->
+  <div class="dashboard-sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-user-graduate sidebar-logo"></i>
+      <span class="sidebar-header-text">Student Portal</span>
+    </div>
+    <ul class="sidebar-nav">
+      <li>
+        <a href="#profile" class="sidebar-link active">
+          <i class="fas fa-id-card sidebar-icon"></i>
+          <span class="sidebar-link-text">Profile</span>
+        </a>
+      </li>
+      <li>
+        <a href="#stats" class="sidebar-link">
+          <i class="fas fa-chart-pie sidebar-icon"></i>
+          <span class="sidebar-link-text">Stats Summary</span>
+        </a>
+      </li>
+      <li>
+        <a href="#charts" class="sidebar-link">
+          <i class="fas fa-chart-bar sidebar-icon"></i>
+          <span class="sidebar-link-text">Charts</span>
+        </a>
+      </li>
+      <li>
+        <a href="#last-7-days" class="sidebar-link">
+          <i class="fas fa-calendar-week sidebar-icon"></i>
+          <span class="sidebar-link-text">Last 6 Days</span>
+        </a>
+      </li>
+      <li>
+        <a href="#records" class="sidebar-link">
+          <i class="fas fa-list-alt sidebar-icon"></i>
+          <span class="sidebar-link-text">Attendance Records</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  
+  <!-- Main Content -->
+  <div class="dashboard-main">
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title"><i class="fas fa-tachometer-alt mr-2"></i> Student Dashboard</h1>
+        <div class="action-buttons">
+          <button class="button btn-primary" id="shareButton">Share</button>
+          <button class="button btn-secondary" id="exportButton">Export</button>
+          <div class="dropdown">
+            <button class="button btn-info dropdown-toggle" type="button">
+              <i class="fas fa-calendar mr-1"></i> This week
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Student Profile Card -->
+      <div id="profile" class="profile-card">
+    <div class="profile-card-body">
+      <div class="profile-image-container">
+        {% if user_profile.face_image %}
+          <img src="{{ user_profile.face_image.url }}" alt="{{ user_profile.name }}" class="profile-image">
+        {% else %}
+          <div class="profile-image profile-placeholder">
+            <span>{{ user_profile.name|slice:":1" }}</span>
+          </div>
+        {% endif %}
+      </div>
+      <div class="profile-details">
+        <h2 class="profile-name">{{ user_profile.name }}</h2>
+        <p class="profile-id">ID: {{ user_profile.std_id }}</p>
+        
+        <div class="profile-info-grid">
+          <div class="profile-info-item">
+            <span class="profile-info-label">Department</span>
+            <span class="profile-info-value">{{ user_profile.get_department_display }}</span>
+          </div>
+          
+          <div class="profile-info-item">
+            <span class="profile-info-label">Course</span>
+            <span class="profile-info-value">{{ user_profile.get_course_display }}</span>
+          </div>
+          
+          <div class="profile-info-item">
+            <span class="profile-info-label">Year</span>
+            <span class="profile-info-value">{{ user_profile.get_year_display }}</span>
+          </div>
+          
+          <div class="profile-info-item">
+            <span class="profile-info-label">Semester</span>
+            <span class="profile-info-value">{{ user_profile.get_semester_display }}</span>
+          </div>
+          
+          <div class="profile-info-item">
+            <span class="profile-info-label">Roll No</span>
+            <span class="profile-info-value">{{ user_profile.roll_no }}</span>
+          </div>
+          
+          <div class="profile-info-item">
+            <span class="profile-info-label">Class Division</span>
+            <span class="profile-info-value">{{ user_profile.get_class_division_display }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <div id="stats" class="stats-summary">
+      <div class="stat-card bg-primary">
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-title">Total Attendance</h3>
+            <div class="stat-card-value">{{ attendance_count|default:"150" }}</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="stat-card bg-success">
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><i class="fas fa-percentage"></i></div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-title">Attendance Rate</h3>
+            <div class="stat-card-value">{{ attendance_percentage|default:"53" }}%</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="stat-card bg-warning">
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><i class="fas fa-user-clock"></i></div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-title">Days Registered</h3>
+            <div class="stat-card-value">{{ days_registered|default:"44" }}</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="stat-card {% if today_attendance %}bg-success{% else %}bg-danger{% endif %}">
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><i class="fas fa-clock"></i></div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-title">Today's Status</h3>
+            <div class="stat-card-value">{% if today_attendance %}Present{% else %}Absent{% endif %}</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div id="charts" class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h3 class="chart-card-title">Attendance Status Distribution</h3>
+          <div class="chart-card-tools">
+            <button class="chart-card-collapse"><i class="fas fa-minus"></i></button>
+          </div>
+        </div>
+        <div class="chart-card-body">
+          <canvas id="doughnutChart" height="250"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h3 class="chart-card-title">Monthly Attendance Overview</h3>
+          <div class="chart-card-tools">
+            <button class="chart-card-collapse"><i class="fas fa-minus"></i></button>
+          </div>
+        </div>
+        <div class="chart-card-body">
+          <canvas id="barChart" height="250"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Last 7 Days Attendance -->
+    <div id="last-7-days" class="last-7-days-card">
+      <div class="table-card-header">
+        <h3 class="table-card-title">Last 6 Days Attendance</h3>
+        <div class="attendance-period">{% now "d F" %} - {% now "d F" %}</div>
+      </div>
+      <div class="attendance-days">
+        <!-- Day 1 (Today) -->
+        <div class="day-card {% if today_attendance %}present{% else %}absent{% endif %}">
+          <div class="day-name">Today</div>
+          <div class="day-date">{% now "d M" %}</div>
+          <div class="day-full-date">{% now "l, d F Y" %}</div>
+          {% if today_attendance and today_time %}
+          <div class="day-time">Time: {{ today_time }}</div>
+          {% endif %}
+          <div class="day-status {% if today_attendance %}status-present{% else %}status-absent{% endif %}">
+            {% if today_attendance %}Present{% else %}Absent{% endif %}
+          </div>
+        </div>
+        
+        <!-- Previous 6 days -->
+        {% for day in last_7_days|slice:":6" %}
+          <div class="day-card {% if day.attended %}present{% else %}absent{% endif %}">
+            <div class="day-name">{{ day.day_name|slice:":3" }}</div>
+            <div class="day-date">{{ day.date|slice:"8:10" }} {{ day.date|slice:"5:7"|slugify }}</div>
+            <div class="day-full-date">{{ day.day_name }}, {{ day.date }}</div>
+            {% if day.attended %}
+            <div class="day-time">Time: {% now "h:i A" %}</div>
+            {% endif %}
+            <div class="day-status {% if day.attended %}status-present{% else %}status-absent{% endif %}">
+              {% if day.attended %}Present{% else %}Absent{% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <!-- Sample data if no records -->
+          <div class="day-card present">
+            <div class="day-name">Mon</div>
+            <div class="day-date">27 Apr</div>
+            <div class="day-full-date">Monday, 27 April 2025</div>
+            <div class="day-time">Time: 09:15 AM</div>
+            <div class="day-status status-present">Present</div>
+          </div>
+          <div class="day-card absent">
+            <div class="day-name">Sun</div>
+            <div class="day-date">26 Apr</div>
+            <div class="day-full-date">Sunday, 26 April 2025</div>
+            <div class="day-status status-absent">Absent</div>
+            <div class="day-name">Sat</div>
+            <div class="day-date">25 Apr</div>
+            <div class="day-full-date">Saturday, 25 April 2025</div>
+            <div class="day-status status-present">Present</div>
+          </div>
+          <div class="day-card present">
+            <div class="day-name">Fri</div>
+            <div class="day-date">24 Apr</div>
+            <div class="day-full-date">Friday, 24 April 2025</div>
+            <div class="day-status status-present">Present</div>
+          </div>
+          <div class="day-card absent">
+            <div class="day-name">Thu</div>
+            <div class="day-date">23 Apr</div>
+            <div class="day-full-date">Thursday, 23 April 2025</div>
+            <div class="day-status status-absent">Absent</div>
+          </div>
+          <div class="day-card present">
+            <div class="day-name">Wed</div>
+            <div class="day-date">22 Apr</div>
+            <div class="day-full-date">Wednesday, 22 April 2025</div>
+            <div class="day-status status-present">Present</div>
+          </div>
+          <div class="day-card present">
+            <div class="day-name">Tue</div>
+            <div class="day-date">21 Apr</div>
+            <div class="day-full-date">Tuesday, 21 April 2025</div>
+            <div class="day-status status-present">Present</div>
+          </div>
+          <div class="day-card absent">
+            <div class="day-name">Mon</div>
+            <div class="day-date">20 Apr</div>
+            <div class="day-full-date">Monday, 20 April 2025</div>
+            <div class="day-status status-absent">Absent</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    
+    <!-- Attendance Records Table -->
+    <div id="records" class="table-card">
+      <div class="table-card-header">
+        <h3 class="table-card-title">Recent Attendance Records</h3>
+      </div>
+      <div class="table-card-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Day</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in attendance_records %}
+              <tr>
+                <td>{{ record.timestamp|date:"d M, Y" }}</td>
+                <td>{{ record.timestamp|time:"h:i:s A" }}</td>
+                <td>{{ record.timestamp|date:"D" }}</td>
+                <td><span class="badge badge-success">Present</span></td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-center">No attendance records found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Chart.js library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Sample data for the charts
+  let attendanceData = null;
+  
+  // Check if attendance data is available from Django context
+  // We'll use a safer approach with JavaScript variables
+  const attendanceByDateStr = "{{ attendance_by_date|escapejs|default:'null' }}";
+  if (attendanceByDateStr && attendanceByDateStr !== 'null') {
+    try {
+      attendanceData = JSON.parse(attendanceByDateStr);
+    } catch (e) {
+      console.log('Error parsing attendance data:', e);
+    }
+  }
+  
+  // Sample data for the charts (used if template data is not available)
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  
+  // Generate sample attendance data by weekday if not available
+  const weekdayAttendance = [85, 90, 78, 92, 88, 45, 30]; // Percentage attendance by weekday
+  
+  // Generate sample monthly attendance data if not available
+  const monthlyAttendance = [22, 19, 21, 18, 20, 17, 23, 21, 20, 22, 19, 21]; // Days attended per month
+  const monthlyTotal = [25, 22, 25, 24, 26, 22, 27, 26, 25, 27, 24, 26]; // Total days per month
+  
+  // Attendance status distribution
+  const attendanceStatus = ['Present', 'Absent', 'Late', 'Leave'];
+  const statusData = [65, 20, 10, 5]; // Percentage of each status
+  const statusColors = [
+    '#28a745', // green - present
+    '#dc3545', // red - absent
+    '#ffc107', // yellow - late
+    '#17a2b8'  // blue - leave
+  ];
+  
+  // Bar Chart - Monthly Attendance
+  if (document.getElementById('barChart')) {
+    var barCtx = document.getElementById('barChart').getContext('2d');
+    var barChart = new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: 'Days Attended',
+            backgroundColor: '#28a745',
+            data: monthlyAttendance
+          },
+          {
+            label: 'Total Days',
+            backgroundColor: '#007bff',
+            data: monthlyTotal
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Number of Days'
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Month'
+            }
+          }
+        },
+        plugins: {
+          title: {
+            display: true,
+            text: 'Monthly Attendance Overview'
+          }
+        }
+      }
+    });
+  }
+  
+  // Doughnut Chart - Attendance Status Distribution
+  if (document.getElementById('doughnutChart')) {
+    var doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
+    var doughnutChart = new Chart(doughnutCtx, {
+      type: 'doughnut',
+      data: {
+        labels: attendanceStatus,
+        datasets: [{
+          data: statusData,
+          backgroundColor: statusColors,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '50%',
+        plugins: {
+          title: {
+            display: true,
+            text: 'Attendance Status Distribution'
+          },
+          legend: {
+            position: 'right'
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.raw || 0;
+                return `${label}: ${value}%`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+  
+  // Set current date in header
+  const currentDate = new Date();
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  const dateString = currentDate.toLocaleDateString('en-US', options);
+  
+  // Add date to dropdown button if it exists
+  const dateDropdown = document.querySelector('.dropdown-toggle');
+  if (dateDropdown) {
+    dateDropdown.innerHTML = '<i class="fas fa-calendar mr-1"></i> ' + dateString;
+  }
+  
+  // Add collapse functionality to chart cards
+  document.querySelectorAll('.chart-card-collapse').forEach(button => {
+    button.addEventListener('click', function() {
+      const cardBody = this.closest('.chart-card').querySelector('.chart-card-body');
+      if (cardBody.style.display === 'none') {
+        cardBody.style.display = 'block';
+        this.innerHTML = '<i class="fas fa-minus"></i>';
+      } else {
+        cardBody.style.display = 'none';
+        this.innerHTML = '<i class="fas fa-plus"></i>';
+      }
+    });
+  });
+  
+  // Implement share button functionality
+  const shareButton = document.getElementById('shareButton');
+  if (shareButton) {
+    shareButton.addEventListener('click', function() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'My Attendance Dashboard',
+          text: 'Check out my attendance stats!',
+          url: window.location.href,
+        })
+          .then(() => console.log('Successful share'))
+          .catch((error) => console.log('Error sharing', error));
+      } else {
+        // Fallback for browsers that don't support the Web Share API
+        alert('Share this page: ' + window.location.href);
+      }
+    });
+  }
+
+  // Sidebar navigation smooth scroll
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      // Remove active class from all links
+      document.querySelectorAll('.sidebar-link').forEach(el => {
+        el.classList.remove('active');
+      });
+      
+      // Add active class to clicked link
+      this.classList.add('active');
+      
+      // Get the target element
+      const targetId = this.getAttribute('href');
+      const targetElement = document.querySelector(targetId);
+      
+      // Scroll to the target element
+      if (targetElement) {
+        window.scrollTo({
+          top: targetElement.offsetTop - 20,
+          behavior: 'smooth'
+        });
+      }
+    });
+  });
+
+  
+  // Implement export button functionality
+  document.getElementById('exportButton').addEventListener('click', function() {
+    // Get the user ID from the page
+    const userId = '{{ user_profile.id }}';
+    // Redirect to the export CSV URL
+    window.location.href = '/export/user/' + userId + '/csv/';
+  });
+});
+</script>
+{% endblock %}

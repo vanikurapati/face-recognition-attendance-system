@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Reports{% endblock %}
+
+{% block content %}
+<h1>Attendance Reports</h1>
+
+<div class="export-buttons">
+    <a href="{% url 'export_csv' %}" class="export-btn">Export All to CSV</a>
+    <a href="{% url 'export_excel' %}" class="export-btn">Export All to Excel</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Face Registered?</th>
+            <th>Total Attendance</th>
+            <th>Last Seen</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in user_data %}
+            <tr>
+                <td>{{ user.name }} <a href="{% url 'export_user_csv' user.id %}" class="user-export-btn" title="Export this user's attendance">📥</a></td>
+                <td>
+                    {% if user.registered %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+                <td>{{ user.attendance_count }}</td>
+                <td>{{ user.last_seen }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<style>
+    table {
+        width: 80%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        border: 1px solid #ccc;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #f2f2f2;
+    }
+    
+    .export-buttons {
+        margin: 20px 0;
+    }
+    
+    .export-btn {
+        display: inline-block;
+        padding: 8px 16px;
+        margin-right: 10px;
+        background-color: #4CAF50;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-weight: bold;
+    }
+    
+    .export-btn:hover {
+        background-color: #45a049;
+    }
+    
+    .user-export-btn {
+        display: inline-block;
+        margin-left: 5px;
+        color: #333;
+        text-decoration: none;
+        font-size: 16px;
+    }
+    
+    .user-export-btn:hover {
+        color: #4CAF50;
+    }
+</style>
+{% endblock %}

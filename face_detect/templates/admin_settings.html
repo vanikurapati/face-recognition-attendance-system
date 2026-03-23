@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<style>
+  /* Version: 1.0.1 - Force cache refresh */
+  :root {
+    --primary: #6c5ce7;
+    --primary-dark: #5541d7;
+    --secondary: #28a745;
+    --secondary-dark: #218838;
+    --danger: #dc3545;
+    --danger-dark: #c82333;
+    --warning: #ffc107;
+    --warning-dark: #e0a800;
+    --info: #17a2b8;
+    --info-dark: #138496;
+    --light: #f8f9fa;
+    --dark: #343a40;
+    --white: #ffffff;
+    --border: #dee2e6;
+    --text: #212529;
+    --text-muted: #6c757d;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f5f7fb;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  
+  .dashboard-container {
+    background-color: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 25px;
+    padding: 20px;
+  }
+  
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .dashboard-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin: 0;
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    border: 1px solid transparent;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    border-radius: 4px;
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+    gap: 5px;
+  }
+  
+  .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.82rem;
+  }
+  
+  .btn-primary {
+    color: var(--white);
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+  
+  .btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+  }
+  
+  .btn-secondary {
+    color: var(--white);
+    background-color: var(--secondary);
+    border-color: var(--secondary);
+  }
+  
+  .btn-secondary:hover {
+    background-color: var(--secondary-dark);
+    border-color: var(--secondary-dark);
+  }
+  
+  .btn-danger {
+    color: var(--white);
+    background-color: var(--danger);
+    border-color: var(--danger);
+  }
+  
+  .btn-danger:hover {
+    background-color: var(--danger-dark);
+    border-color: var(--danger-dark);
+  }
+  
+  .settings-section {
+    margin-bottom: 30px;
+  }
+  
+  .settings-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: var(--dark);
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  
+  .form-control {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+    background-color: var(--white);
+    background-clip: padding-box;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  }
+  
+  .form-control:focus {
+    border-color: var(--primary);
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(108, 92, 231, 0.25);
+  }
+  
+  .form-text {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  
+  .form-check {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  
+  .form-check-input {
+    margin-right: 10px;
+  }
+  
+  .form-check-label {
+    margin-bottom: 0;
+  }
+  
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: var(--white);
+    background-clip: border-box;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  
+  .card-header {
+    padding: 15px 20px;
+    margin-bottom: 0;
+    background-color: rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .card-body {
+    flex: 1 1 auto;
+    padding: 20px;
+  }
+  
+  .card-title {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  
+  .card-text {
+    margin-bottom: 15px;
+  }
+</style>
+
+<div class="container mt-4">
+  <!-- Settings Section -->
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <h2 class="dashboard-title">System Settings</h2>
+      <div class="action-buttons">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+      </div>
+    </div>
+    
+    <form id="settings-form">
+      {% csrf_token %}
+      
+      <!-- General Settings -->
+      <div class="settings-section">
+        <h3 class="settings-title">General Settings</h3>
+        
+        <div class="form-group">
+          <label class="form-label">Institution Name</label>
+          <input type="text" class="form-control" name="institution_name" value="{{ settings.institution_name|default:'Your Institution' }}">
+          <small class="form-text">This name will appear in reports and system branding.</small>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Academic Year</label>
+          <input type="text" class="form-control" name="academic_year" value="{{ settings.academic_year|default:'2024-2025' }}">
+          <small class="form-text">Current academic year for reports and statistics.</small>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">System Email</label>
+          <input type="email" class="form-control" name="system_email" value="{{ settings.system_email|default:'admin@example.com' }}">
+          <small class="form-text">Email used for system notifications and reports.</small>
+        </div>
+      </div>
+      
+      <!-- Attendance Settings -->
+      <div class="settings-section">
+        <h3 class="settings-title">Attendance Settings</h3>
+        
+        <div class="form-group">
+          <label class="form-label">Attendance Window (minutes)</label>
+          <input type="number" class="form-control" name="attendance_window" value="{{ settings.attendance_window|default:15 }}">
+          <small class="form-text">Time window in minutes for marking attendance as on-time.</small>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Late Threshold (minutes)</label>
+          <input type="number" class="form-control" name="late_threshold" value="{{ settings.late_threshold|default:30 }}">
+          <small class="form-text">Time threshold in minutes after which attendance is marked as late.</small>
+        </div>
+        
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="allow_late_attendance" name="allow_late_attendance" {% if settings.allow_late_attendance %}checked{% endif %}>
+          <label class="form-check-label" for="allow_late_attendance">Allow Late Attendance</label>
+        </div>
+        
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="require_checkout" name="require_checkout" {% if settings.require_checkout %}checked{% endif %}>
+          <label class="form-check-label" for="require_checkout">Require Check-out</label>
+        </div>
+      </div>
+      
+      <!-- Face Recognition Settings -->
+      <div class="settings-section">
+        <h3 class="settings-title">Face Recognition Settings</h3>
+        
+        <div class="form-group">
+          <label class="form-label">Recognition Confidence Threshold</label>
+          <input type="range" class="form-control" name="recognition_threshold" min="0.4" max="0.9" step="0.05" value="{{ settings.recognition_threshold|default:0.6 }}">
+          <small class="form-text">Minimum confidence level required for face recognition (0.4-0.9). Higher values are more strict.</small>
+        </div>
+        
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="enable_liveness_detection" name="enable_liveness_detection" {% if settings.enable_liveness_detection %}checked{% endif %}>
+          <label class="form-check-label" for="enable_liveness_detection">Enable Liveness Detection</label>
+          <small class="form-text d-block">Helps prevent spoofing with photos or videos.</small>
+        </div>
+        
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="save_attendance_images" name="save_attendance_images" {% if settings.save_attendance_images %}checked{% endif %}>
+          <label class="form-check-label" for="save_attendance_images">Save Attendance Images</label>
+          <small class="form-text d-block">Store face images captured during attendance marking.</small>
+        </div>
+      </div>
+      
+      <!-- Notification Settings -->
+      <div class="settings-section">
+        <h3 class="settings-title">Notification Settings</h3>
+        
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="email_notifications" name="email_notifications" {% if settings.email_notifications %}checked{% endif %}>
+          <label class="form-check-label" for="email_notifications">Email Notifications</label>
+        </div>
+        
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="absence_alerts" name="absence_alerts" {% if settings.absence_alerts %}checked{% endif %}>
+          <label class="form-check-label" for="absence_alerts">Absence Alerts</label>
+        </div>
+        
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="daily_reports" name="daily_reports" {% if settings.daily_reports %}checked{% endif %}>
+          <label class="form-check-label" for="daily_reports">Daily Reports</label>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> Save Settings
+        </button>
+        <button type="reset" class="btn btn-secondary">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+      </div>
+    </form>
+    
+    <!-- System Maintenance -->
+    <div class="settings-section mt-5">
+      <h3 class="settings-title">System Maintenance</h3>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              Database Backup
+            </div>
+            <div class="card-body">
+              <p class="card-text">Create a backup of the system database.</p>
+              <button class="btn btn-primary" id="backup-database">
+                <i class="fas fa-database"></i> Backup Database
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              Clear Old Data
+            </div>
+            <div class="card-body">
+              <p class="card-text">Remove attendance records older than the specified period.</p>
+              <div class="input-group mb-3">
+                <select class="form-control" id="clear-data-period">
+                  <option value="30">30 days</option>
+                  <option value="90">90 days</option>
+                  <option value="180">6 months</option>
+                  <option value="365">1 year</option>
+                </select>
+                <div class="input-group-append">
+                  <button class="btn btn-danger" id="clear-old-data">
+                    <i class="fas fa-trash"></i> Clear Data
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row mt-3">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              Retrain Face Recognition Model
+            </div>
+            <div class="card-body">
+              <p class="card-text">Retrain the face recognition model with the latest student data.</p>
+              <button class="btn btn-primary" id="retrain-model">
+                <i class="fas fa-sync"></i> Retrain Model
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              System Logs
+            </div>
+            <div class="card-body">
+              <p class="card-text">View and download system logs for troubleshooting.</p>
+              <button class="btn btn-info" id="view-logs">
+                <i class="fas fa-file-alt"></i> View Logs
+              </button>
+              <button class="btn btn-secondary" id="download-logs">
+                <i class="fas fa-download"></i> Download Logs
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript for Settings -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Handle settings form submission
+    const settingsForm = document.getElementById('settings-form');
+    if (settingsForm) {
+      settingsForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Create FormData object
+        const formData = new FormData(this);
+        
+        // Convert to object for JSON
+        const settings = {};
+        for (const [key, value] of formData.entries()) {
+          if (key === 'csrfmiddlewaretoken') continue;
+          
+          // Handle checkboxes
+          if (key === 'allow_late_attendance' || 
+              key === 'require_checkout' || 
+              key === 'enable_liveness_detection' || 
+              key === 'save_attendance_images' || 
+              key === 'email_notifications' || 
+              key === 'absence_alerts' || 
+              key === 'daily_reports') {
+            settings[key] = true;
+          } else {
+            settings[key] = value;
+          }
+        }
+        
+        // Add missing checkboxes as false
+        const checkboxes = [
+          'allow_late_attendance', 'require_checkout', 'enable_liveness_detection',
+          'save_attendance_images', 'email_notifications', 'absence_alerts', 'daily_reports'
+        ];
+        
+        checkboxes.forEach(checkbox => {
+          if (!(checkbox in settings)) {
+            settings[checkbox] = false;
+          }
+        });
+        
+        // Send data to server
+        fetch('/save-settings/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+          },
+          body: JSON.stringify(settings)
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('Settings saved successfully');
+          } else {
+            alert('Error saving settings: ' + data.message);
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('An error occurred while saving settings');
+        });
+      });
+    }
+    
+    // Handle maintenance buttons
+    document.getElementById('backup-database').addEventListener('click', function() {
+      if (confirm('Create a database backup? This may take a few moments.')) {
+        alert('Database backup started. You will be notified when complete.');
+        // Here you would normally send a request to the server to start the backup
+      }
+    });
+    
+    document.getElementById('clear-old-data').addEventListener('click', function() {
+      const period = document.getElementById('clear-data-period').value;
+      if (confirm(`Are you sure you want to delete attendance records older than ${period} days? This action cannot be undone.`)) {
+        alert(`Deleting records older than ${period} days. This may take a few moments.`);
+        // Here you would normally send a request to the server to clear old data
+      }
+    });
+    
+    document.getElementById('retrain-model').addEventListener('click', function() {
+      if (confirm('Retrain the face recognition model? This may take several minutes.')) {
+        alert('Model retraining started. You will be notified when complete.');
+        // Here you would normally send a request to the server to retrain the model
+      }
+    });
+    
+    document.getElementById('view-logs').addEventListener('click', function() {
+      window.open('/system-logs/', '_blank');
+    });
+    
+    document.getElementById('download-logs').addEventListener('click', function() {
+      window.location.href = '/download-logs/';
+    });
+  });
+</script>
+{% endblock %}

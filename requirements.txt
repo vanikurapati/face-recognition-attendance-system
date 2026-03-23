@@ -1,0 +1,134 @@
+# Django Face Recognition Attendance System Requirements
+# =====================================================
+
+# Core Django Framework
+Django==4.2.27
+asgiref==3.8.1
+sqlparse==0.5.2
+
+# Database
+# Note: sqlite3 is included with Python by default
+
+# Image Processing and Computer Vision
+Pillow==11.3.0
+opencv-python==4.12.0.88
+face_recognition==1.3.0  # Requires cmake and dlib compilation
+dlib==20.0.0  # Requires compilation - Windows users may need Visual Studio Build Tools
+face-recognition-models==0.3.0
+
+# Data Processing and Analysis
+numpy==2.0.2
+pandas==2.2.3  # For data export and analysis
+xlwt==1.3.0  # For Excel export functionality
+openpyxl==3.1.5  # For modern Excel file support
+
+# Date and Time Handling
+arrow==1.4.0
+python-dateutil==2.9.0.post0
+tzdata==2025.3
+
+# Web Framework Dependencies
+urllib3==2.2.3
+certifi==2024.8.30
+charset-normalizer==3.4.0
+idna==3.10
+
+# Command Line Interface and Build Tools
+click==8.1.8
+colorama==0.4.6
+setuptools==82.0.1
+wheel==0.46.3
+packaging==25.0
+
+# Build Dependencies (for face_recognition compilation)
+cmake==4.2.3
+distutils==0.3.8  # For building packages
+
+# Security and Validation
+cryptography==43.0.3  # For Django security features
+bcrypt==4.2.1  # For password hashing
+
+# Development and Testing (optional but recommended)
+pytest==8.3.3
+pytest-django==4.9.0
+coverage==7.6.9
+black==24.10.0  # Code formatting
+flake8==7.1.1  # Code linting
+
+# Performance Monitoring (optional)
+psutil==6.1.0  # System monitoring
+memory-profiler==0.61.0  # Memory usage profiling
+
+# Additional Utilities
+six==1.17.0  # Python 2/3 compatibility
+typing-extensions==4.12.2  # Type hints support
+
+# ============================================================================
+# INSTALLATION NOTES
+# ============================================================================
+
+# Important Notes for Windows Users:
+# =================================
+# 1. face_recognition requires Visual Studio Build Tools with C++ workload
+#    Download from: https://visualstudio.microsoft.com/visual-cpp-build-tools/
+#
+# 2. Alternative: Use conda environment for easier face_recognition installation:
+#    conda install -c conda-forge face_recognition
+#
+# 3. Make sure cmake is in your PATH after installation
+#
+# Installation Commands:
+# ===================
+# Basic installation:
+#     pip install -r requirements.txt
+#
+# Development installation (includes testing tools):
+#     pip install -r requirements.txt
+#     pip install -r requirements-dev.txt
+#
+# Production installation (minimal dependencies):
+#     pip install -r requirements-prod.txt
+
+# ============================================================================
+# VERSION COMPATIBILITY
+# ============================================================================
+
+# Python Version: 3.9+ recommended
+# Django Version: 4.2.27 (LTS)
+# Operating Systems: Windows 10+, macOS 10.14+, Linux (Ubuntu 18.04+)
+
+# ============================================================================
+# DEPENDENCY EXPLANATIONS
+# ============================================================================
+
+# Core Framework:
+# - Django: Web framework
+# - asgiref: ASGI reference implementation
+# - sqlparse: SQL parsing utilities
+
+# Computer Vision:
+# - face_recognition: Main face recognition library
+# - dlib: C++ library for machine learning
+# - opencv-python: Computer vision operations
+# - Pillow: Image processing
+
+# Data Processing:
+# - numpy: Numerical computing
+# - pandas: Data analysis and export
+# - xlwt: Excel file writing (legacy .xls)
+# - openpyxl: Excel file writing (modern .xlsx)
+
+# Build Tools:
+# - cmake: Build system generator
+# - setuptools: Package building and distribution
+# - wheel: Built-package format
+
+# Security:
+# - cryptography: Cryptographic recipes
+# - bcrypt: Password hashing
+
+# Development Tools (Optional):
+# - pytest: Testing framework
+# - black: Code formatter
+# - flake8: Code linter
+# - coverage: Code coverage measurement

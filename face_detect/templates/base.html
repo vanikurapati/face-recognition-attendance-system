@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Attendance System{% endblock %}</title>
+    <!-- Add Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f9ff;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background-color: #2e86de;
+            padding: 15px;
+            color: white;
+            text-align: center;
+        }
+        .navbar a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .container {
+            padding: 30px;
+        }
+        .welcome-text {
+            color: white;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        .logout-btn {
+            margin-left: 10px;
+            background-color: #e74c3c;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        
+        {% if user.is_authenticated %}
+            {% if user.is_staff or user.is_superuser %}
+                <a href="/admin-dashboard/">Admin Dashboard</a>
+            {% else %}
+                <a href="/">Home</a>
+                <a href="{% url 'student_dashboard' %}">My Attendance</a>
+            {% endif %}
+            <span class="welcome-text">Welcome, {{ user.username }}</span>
+            <a href="/logout/" class="logout-btn">Logout</a>
+        {% else %}
+            <a href="/register/">Register</a>
+            <a href="/login/">Login</a>
+        {% endif %}
+    </div>
+
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+    {% block scripts %}{% endblock %}
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
